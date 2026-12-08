@@ -23,9 +23,9 @@
     {
         while($row = $result->fetch_assoc()) 
         {
-            echo "<tr><td>" . $row["address1"]. "</td><td>" . $row["address2"]. "</td><td>" . $row["suiteNum"]. "</td><td>" . $row["city"]. "</td><td>" . $row["US_state"]. "</td><td>" . $row["zipcode"]. '</td><td><button command="show-modal" commandfor="JobDialog'. $count .'">Edit</button></td></tr>';
+            echo "<tr data-id='Job" . $count . "'><td data-field='address1'>" . $row["address1"]. "</td><td data-field='address2'>" . $row["address2"]. "</td><td data-field='suiteNum'>" . $row["suiteNum"]. "</td><td data-field='city'>" . $row["city"]. "</td><td data-field='state'>" . $row["US_state"]. "</td><td data-field='zipCode'`>" . $row["zipcode"]. '</td><td><button command="show-modal" commandfor="JobDialog'. $count .'">Edit</button></td></tr>';
             echo '<dialog id="JobDialog'. $count .'">
-                <form action="JobEdit.php" method="post">
+                <form id="JobEditForm'. $count .'">
                 <label for="address1" value="'. $row["address1"] .'">Address 1:</label>
                 <input type="text" id="address1" name="address1" value="'. $row["address1"] .'" required><br><br>
                 <label for="address2">Address 2:</label>
@@ -39,7 +39,7 @@
                 <label for="zipCode">Zip Code:</label>
                 <input type="number" id="zipCode" name="zipCode" value="'. $row["zipcode"] .'" required><br><br>
                 <input type="hidden" name="id" value="'. $row["id"] .'">
-                <input type="submit" value="Submit">
+                <button onClick="EditJob('. $count .')">Submit</button>
                 </form>
             <button commandfor="JobDialog'. $count .'" command="close">Close</button>
             </dialog>';
@@ -92,9 +92,9 @@
             {
                 $row["isSupervisor"] = "No";
             }
-            echo "<tr><td>" . $row["firstName"]. "</td><td>" . $row["lastName"]. "</td><td>" . $row["isSupervisor"]. "</td><td>" . $row["address1"]. "</td><td>" . $row["address2"]. "</td><td>" . $row["suiteNum"]. "</td><td>" . $row["city"]. "</td><td>" . $row["US_state"]. "</td><td>" . $row["zipcode"]. "</td><td><button command='show-modal' commandfor='EmployeeDialog". $count ."'>Edit</button></td></tr>";
+            echo "<tr data-id='Employee" . $count . "'><td data-field='firstName'>" . $row["firstName"]. "</td><td data-field='lastName'>" . $row["lastName"]. "</td><td data-field='isSupervisor'>" . $row["isSupervisor"]. "</td><td data-field='address1'>" . $row["address1"]. "</td><td data-field='address2'>" . $row["address2"]. "</td><td data-field='suiteNum'>" . $row["suiteNum"]. "</td><td data-field='city'>" . $row["city"]. "</td><td data-field='state'>" . $row["US_state"]. "</td><td data-field='zipCode'>" . $row["zipcode"]. "</td><td><button command='show-modal' commandfor='EmployeeDialog". $count ."'>Edit</button></td></tr>";
             echo '<dialog id="EmployeeDialog'. $count .'">
-            <form action="EmployeeEdit.php" method="post">
+            <form id="EmployeeEditForm'. $count .'">
                 <label for="firstName">First Name:</label>
                 <input type="text" id="firstName" name="firstName" value="'. $row["firstName"] .'"><br><br>
                 <label for="lastName">Last Name:</label>
@@ -114,7 +114,7 @@
                 <label for="zipCode">Zip Code:</label>
                 <input type="number" id="zipCode" name="zipCode"  value="'. $row["zipcode"] .'"><br><br>
                 <input type="hidden" id="id" name="id" value="'. $row["id"] .'">
-                <input type="submit" value="Submit">
+                <button onClick="EditEmployee('. $row["id"] .')">Submit</button>
             </form>
             <button commandfor="EmployeeDialog'. $count .'" command="close">Close</button>
             </dialog>';
@@ -169,7 +169,7 @@
     {
         while($row = $result->fetch_assoc()) 
         {
-            echo "<tr><td>" . $row["units"]. "</td><td>" . $row["quantity"]. "</td><td>" . $row["material"]. "</td><td><button command='show-modal' commandfor='MaterialDialog". $count ."'>Edit</button></td></tr>";
+            echo "<tr data-id='Material" . $row["id"] . "'><td data-field='units'>" . $row["units"]. "</td><td data-field='quantity'>" . $row["quantity"]. "</td><td data-field='material'>" . $row["material"]. "</td><td><button command='show-modal' commandfor='MaterialDialog". $count ."'>Edit</button></td></tr>";
             echo '<dialog id="MaterialDialog'. $count .'">';
             echo "<form action='MaterialEdit.php' method='post'>";
             echo '<label for="units">Unit of measurement:</label>
@@ -219,7 +219,7 @@
     {
         while($row = $result->fetch_assoc()) 
         {
-            echo "<tr><td>" . $row["truck_id"]. "</td><td>" . $row["capacity"]. "</td><td>" . $row["licenseNumber"]. "</td><td><button command='show-modal' commandfor='TruckDialog". $count ."'>Edit</button></td></tr>";
+            echo "<tr data-id='Truck" . $row["id"] . "'><td data-field='truck_id'>" . $row["truck_id"]. "</td><td data-field='capacity'>" . $row["capacity"]. "</td><td data-field='licenseNumber'>" . $row["licenseNumber"]. "</td><td><button command='show-modal' commandfor='TruckDialog". $count ."'>Edit</button></td></tr>";
             echo '<dialog id="TruckDialog'. $count .'">
                 <form action="TruckEdit.php" method="post">
                     <label for="truckID">Truck ID:</label>
@@ -258,3 +258,26 @@
 
 
 ?>
+
+<script>
+    function EditJob(number) {
+        //Use dom to get form element and their values
+
+        const form = document.getElementById('JobEditForm' + number);
+        const id = form.querySelector('input[name="id"]').value;
+
+
+        var xhr = new XMLHttpRequest();
+        xhr.open("POST", "JobEdit.php", true);
+        xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                // Handle the response from the server if needed
+                console.log(xhr.responseText);
+            }
+        };
+        xhr.send("id=" + id + "&address1=" + address1 + "&address2=" + address2 + "&suiteNum=" + suiteNum + "&city=" + city + "&state=" + state + "&zipCode=" + zipCode);
+
+        const cell = document.querySelector('tr[data-id=" ' + number + '"] td[data-field="address1"]');
+        
+    }

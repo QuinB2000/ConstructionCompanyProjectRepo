@@ -23,7 +23,7 @@
     {
         while($row = $result->fetch_assoc()) 
         {
-            echo "<tr data-id='Job" . $count . "'><td data-field='address1'>" . $row["address1"]. "</td><td data-field='address2'>" . $row["address2"]. "</td><td data-field='suiteNum'>" . $row["suiteNum"]. "</td><td data-field='city'>" . $row["city"]. "</td><td data-field='state'>" . $row["US_state"]. "</td><td data-field='zipCode'`>" . $row["zipcode"]. '</td><td><button command="show-modal" commandfor="JobDialog'. $count .'">Edit</button></td></tr>';
+            echo "<tr data-id='Job" . $count . "'><td data-field='address1'>" . $row["address1"]. "</td><td data-field='address2'>" . $row["address2"]. "</td><td data-field='suiteNum'>" . $row["suiteNum"]. "</td><td data-field='city'>" . $row["city"]. "</td><td data-field='state'>" . $row["US_state"]. "</td><td data-field='zipCode'>" . $row["zipcode"]. '</td><td><button command="show-modal" commandfor="JobDialog'. $count .'">Edit</button></td></tr>';
             echo '<dialog id="JobDialog'. $count .'">
                 <form id="JobEditForm'. $count .'">
                 <label for="address1" value="'. $row["address1"] .'">Address 1:</label>
@@ -39,7 +39,7 @@
                 <label for="zipCode">Zip Code:</label>
                 <input type="number" id="zipCode" name="zipCode" value="'. $row["zipcode"] .'" required><br><br>
                 <input type="hidden" name="id" value="'. $row["id"] .'">
-                <button onClick="EditJob('. $count .')">Submit</button>
+                <button type="button" onClick="EditJob('. $count .')">Submit</button>
                 </form>
             <button commandfor="JobDialog'. $count .'" command="close">Close</button>
             </dialog>';
@@ -264,8 +264,50 @@
         //Use dom to get form element and their values
 
         const form = document.getElementById('JobEditForm' + number);
-        const id = form.querySelector('input[name="id"]').value;
+        
+        if (!form) {
+            console.error('EditJob: form not found for job ' + number);
+            return;
+        }
 
+
+        console.log('Form:', form);
+        console.log('Inputs:', Array.from(form.elements, field => ({
+            name: field.name,
+            value: field.value
+        })));
+
+
+        const getValue = (name) => {
+            const field = form.elements.namedItem(name);
+            if (!field) {
+                console.error('EditJob: missing form control "' + name + '"');
+                return null;
+            }
+            return field.value;
+        };
+
+        const id = getValue('id');
+        const address1 = getValue('address1');
+        const address2 = getValue('address2');
+        const suiteNum = getValue('suiteNum');
+        const city = getValue('city');
+        const state = getValue('state');
+        const zipCode = getValue('zipCode');
+
+
+        const apostrophePattern = /'/;
+        const entries = [address1, address2, suiteNum, city, state];
+        
+        if (entries.some(value => apostrophePattern.test(value))) {
+            window.alert("Entries cannot contain apostrophes.");
+            return;
+        }
+
+
+        if ([id, address1, address2, suiteNum, city, state, zipCode].some(value => value === null)) {
+            return;
+        }
 
         var xhr = new XMLHttpRequest();
         xhr.open("POST", "JobEdit.php", true);
@@ -276,8 +318,41 @@
                 console.log(xhr.responseText);
             }
         };
-        xhr.send("id=" + id + "&address1=" + address1 + "&address2=" + address2 + "&suiteNum=" + suiteNum + "&city=" + city + "&state=" + state + "&zipCode=" + zipCode);
+        xhr.onload = function() {
+            console.log("JobEdit status:", xhr.status);
+            console.log("JobEdit response:", xhr.responseText);
+        };
+        xhr.onerror = function() {
+            console.error("JobEdit request failed to reach the server");
+        };
 
-        const cell = document.querySelector('tr[data-id=" ' + number + '"] td[data-field="address1"]');
+        const searchParams = new URLSearchParams();
+        searchParams.append("id", id);
+        searchParams.append("address1", address1);
+        searchParams.append("address2", address2);
+        searchParams.append("suiteNum", suiteNum);
+        searchParams.append("city", city);
+        searchParams.append("state", state);
+        searchParams.append("zipCode", zipCode);
+        xhr.send(searchParams.toString());
+
+        const cell = document.querySelector('tr[data-id="Job' + number + '"] td[data-field="address1"]');
+        cell.textContent = address1;
+        const cell2 = document.querySelector('tr[data-id="Job' + number + '"] td[data-field="address2"]');
+        cell2.textContent = address2;
+        const cell3 = document.querySelector('tr[data-id="Job' + number + '"] td[data-field="suiteNum"]');
+        cell3.textContent = suiteNum;
+        const cell4 = document.querySelector('tr[data-id="Job' + number + '"] td[data-field="city"]');
+        cell4.textContent = city;
+        const cell5 = document.querySelector('tr[data-id="Job' + number + '"] td[data-field="state"]');
+        cell5.textContent = state;
+        const cell6 = document.querySelector('tr[data-id="Job' + number + '"] td[data-field="zipCode"]');
+        cell6.textContent = zipCode;
         
+        const dialog = form.closest('dialog');
+        if (dialog) {
+            dialog.close();
+        }
     }
+
+    </script>

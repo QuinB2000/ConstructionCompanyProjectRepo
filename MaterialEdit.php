@@ -21,6 +21,4 @@
     $conn->query($request);
 
     $conn->close();
-    header("Location: ListEntries.php");
-    exit();
 ?>
